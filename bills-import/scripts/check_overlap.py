@@ -21,7 +21,7 @@ from beancount import loader  # noqa: E402
 from beancount.core import data  # noqa: E402
 
 from bills_mcp import parse_alipay_csv, parse_wechat_xlsx  # noqa: E402
-from txid import make_tx_id  # noqa: E402
+from txid import TX_ID_RE, make_tx_id  # noqa: E402
 
 SOURCE_TITLES = {"alipay": "Alipay", "wechat": "WeChat"}
 
@@ -96,10 +96,19 @@ def main() -> int:
 
     for row in rows:
         raw_tx_id = row.get("raw_tx_id", "")
+        existing_tx_id = row.get("tx_id")
+        if (
+            not raw_tx_id
+            and existing_tx_id
+            and not TX_ID_RE.fullmatch(str(existing_tx_id))
+        ):
+            # Backward compatibility: old MCP parser returned the raw platform
+            # number in `tx_id` instead of a 20-digit numeric fingerprint.
+            raw_tx_id = str(existing_tx_id)
         if raw_tx_id:
             tx_id = make_tx_id(source_title, raw_tx_id)
         else:
-            tx_id = row.get("tx_id") or None
+            tx_id = existing_tx_id or None
         row["tx_id"] = tx_id
         amount = abs(float(row.get("amount", 0) or 0))
         status = str(row.get("status", ""))
