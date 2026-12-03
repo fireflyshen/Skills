@@ -33,6 +33,21 @@ def parse_date(value: str) -> date | None:
         return None
 
 
+def time_kind(value: str) -> str | None:
+    """Return 'date' / 'full' for a valid statement timestamp, else None."""
+    text = str(value or "").strip()
+    try:
+        if len(text) == 10:
+            date.fromisoformat(text)
+            return "date"
+        if len(text) == 19:
+            datetime.fromisoformat(text)
+            return "full"
+    except ValueError:
+        return None
+    return None
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Dry-run statement against ledger")
     parser.add_argument("--source", required=True, choices=["alipay", "wechat"])
@@ -92,9 +107,21 @@ def main() -> int:
         "duplicate_candidate": [],
         "non_event": [],
         "new": [],
+        "time_invalid": [],
     }
+    time_full = 0
+    time_date_only = 0
 
     for row in rows:
+        kind = time_kind(row.get("datetime", ""))
+        if kind is None:
+            report["time_invalid"].append(row)
+            continue
+        if kind == "full":
+            time_full += 1
+        else:
+            time_date_only += 1
+
         raw_tx_id = row.get("raw_tx_id", "")
         existing_tx_id = row.get("tx_id")
         if (
@@ -148,6 +175,11 @@ def main() -> int:
     summary = {
         "source": source_title,
         "rows": len(rows),
+        "time": {
+            "invalid": len(report["time_invalid"]),
+            "full": time_full,
+            "date_only": time_date_only,
+        },
         **{
             key: len(report[key])
             for key in (
