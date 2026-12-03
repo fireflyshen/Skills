@@ -13,13 +13,15 @@ import sys
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
-# Make the Bills MCP parsers importable when this script runs from the skill.
-sys.path.insert(0, str(Path.home() / "Nexus" / "Mcps" / "bills"))
+# Make the Bills MCP parsers and the canonical tx_id helper importable.
+sys.path.insert(0, str(Path.home() / "Nexus" / "Toolkit" / "MCPs" / "bills"))
+sys.path.insert(0, str(Path.home() / "Nexus" / "PIM" / "bills" / ".script"))
 
 from beancount import loader  # noqa: E402
 from beancount.core import data  # noqa: E402
 
 from bills_mcp import parse_alipay_csv, parse_wechat_xlsx  # noqa: E402
+from txid import make_tx_id  # noqa: E402
 
 SOURCE_TITLES = {"alipay": "Alipay", "wechat": "WeChat"}
 
@@ -93,12 +95,17 @@ def main() -> int:
     }
 
     for row in rows:
-        tx_id = row.get("tx_id", "")
+        raw_tx_id = row.get("raw_tx_id", "")
+        if raw_tx_id:
+            tx_id = make_tx_id(source_title, raw_tx_id)
+        else:
+            tx_id = row.get("tx_id") or None
+        row["tx_id"] = tx_id
         amount = abs(float(row.get("amount", 0) or 0))
         status = str(row.get("status", ""))
         direction = row.get("direction", "")
 
-        if (source_title, tx_id) in ledger_keys:
+        if tx_id and (source_title, tx_id) in ledger_keys:
             report["already"].append(row)
             continue
         if tx_id and tx_id in ledger_linked:
