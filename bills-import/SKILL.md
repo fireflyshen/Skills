@@ -59,8 +59,8 @@ For every parsed row:
 5. Run the overlap check before writing:
 
    ```sh
-   uv run --project ~/Nexus/AI/MCPs/bills --with beancount \
-     python ~/Nexus/AI/Skills/bills-import/scripts/check_overlap.py \
+   uv run --project ~/Nexus/Toolkit/MCPs/bills --with beancount \
+     python ~/Nexus/Toolkit/Skills/bills-import/scripts/check_overlap.py \
      --source alipay --statement /path/to/statement.csv
    ```
 
