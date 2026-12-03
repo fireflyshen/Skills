@@ -70,7 +70,15 @@ For every parsed row:
 7. For truly `new` rows, follow `bills/AGENT.md`: insert into the correct
    `journal/YYYY/YYYY-MM.bean` in date order, preserve formatting, run
    `pim bills check --balances`, then commit with an `import:` prefix.
-8. Never write `pending.jsonl` for non-events. Only use it for genuinely
+8. After the batch is fully processed and the gate passes, call
+   `bills_cleanup` with the exact raw ZIP/PDF/CSV/XLSX files and extracted
+   directories from this batch. Delete only files under
+   `~/Library/Application Support/PIM/inbox/`.
+   - If nothing new was written because the period is fully reconciled, the
+     gate already passed; clean up the raw files for that batch too.
+   - If the gate fails, the import is ambiguous, or a file remains pending,
+     keep the raw files for diagnosis.
+9. Never write `pending.jsonl` for non-events. Only use it for genuinely
    ambiguous cash-flow events.
 
 ## Report format
