@@ -15,6 +15,7 @@ agent: goal-architect
 ./.pim/scripts/pim time --days 7 --json
 ```
 
-按 `references/review-rules.md` 输出：事实、卡点、决策（继续/缩范围/改路径/暂停）、下周最多 3 个结果。不要用加任务掩盖落后。
+按 `references/review-rules.md`
+输出：事实、卡点、决策（继续/缩范围/改路径/暂停）、下周最多 3 个结果。不要用加任务掩盖落后。
 
 用户补充：$ARGUMENTS

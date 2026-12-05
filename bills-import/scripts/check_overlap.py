@@ -19,7 +19,6 @@ sys.path.insert(0, str(Path.home() / "Nexus" / "PIM" / "bills" / ".script"))
 
 from beancount import loader  # noqa: E402
 from beancount.core import data  # noqa: E402
-
 from bills_mcp import parse_alipay_csv, parse_wechat_xlsx  # noqa: E402
 from txid import TX_ID_RE, make_tx_id  # noqa: E402
 
@@ -49,7 +48,9 @@ def time_kind(value: str) -> str | None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Dry-run statement against ledger")
+    parser = argparse.ArgumentParser(
+        description="Dry-run statement against ledger"
+    )
     parser.add_argument("--source", required=True, choices=["alipay", "wechat"])
     parser.add_argument("--statement", required=True)
     parser.add_argument(
@@ -151,7 +152,10 @@ def main() -> int:
         # 等待付款、失败、取消、零金额、全额退款都不产生新的净现金流。
         if (
             amount == 0
-            or any(token in status for token in ("等待付款", "已关闭", "已取消", "失败"))
+            or any(
+                token in status
+                for token in ("等待付款", "已关闭", "已取消", "失败")
+            )
             or "已全额退款" in status
         ):
             report["non_event"].append(row)
@@ -163,7 +167,9 @@ def main() -> int:
             for existing in ledger_rows:
                 if abs(existing["date"] - row_date) > timedelta(days=2):
                     continue
-                if any(abs(value - amount) <= 0.01 for value in existing["amounts"]):
+                if any(
+                    abs(value - amount) <= 0.01 for value in existing["amounts"]
+                ):
                     fuzzy = True
                     break
         if fuzzy:
