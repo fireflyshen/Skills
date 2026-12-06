@@ -27,11 +27,14 @@ cp "$SKILLS_ROOT/goal-planning/adapters/opencode/commands/review-goal.md" \
    "$HOME/.config/opencode/commands/review-goal.md"
 
 # MCP source is copied to a runtime directory. Credentials stay in
-# ~/.config/mcps/<name>/ and are never copied.
-for name in gmail bills; do
+# ~/.config/mcps/<name>/ and are never copied. New MCPs with a pyproject.toml
+# are picked up automatically; add their server entry to opencode.json.
+for src in "$TOOLKIT_ROOT"/MCPs/*/; do
+  [ -f "$src/pyproject.toml" ] || continue
+  name=$(basename "$src")
   mkdir -p "$MCP_DST/$name"
   rsync -a --delete --exclude '.venv' --exclude '__pycache__' --exclude '.git' \
-    "$TOOLKIT_ROOT/MCPs/$name/" "$MCP_DST/$name/"
+    "$src" "$MCP_DST/$name/"
   if command -v uv >/dev/null 2>&1; then
     uv sync --project "$MCP_DST/$name" --frozen
   fi
