@@ -2,7 +2,10 @@
 
 ## 数据来源
 
+先确认 `PIM_ROOT`（默认 `$HOME/Nexus/PIM`）存在。存在时运行：
+
 ```sh
+cd "$PIM_ROOT"
 ./.pim/scripts/pim sync
 ./.pim/scripts/pim today --json
 ./.pim/scripts/pim upcoming --days 7 --json
@@ -10,6 +13,7 @@
 ./.pim/scripts/pim time --days 7 --json
 ```
 
+PIM 不存在时跳过 SQL/CLI 数据，只根据计划文件和用户本周记录复盘，并注明数据不完整。
 必要时再读计划文件、`journal/` 本周日记、`notes/pages/` 相关页。
 
 ## 指标

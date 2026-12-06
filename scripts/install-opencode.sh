@@ -1,0 +1,40 @@
+#!/bin/sh
+# Install the Toolkit's OpenCode skills/MCPs into stable runtime locations.
+# Toolkit remains the source; ~/.config and ~/.local/share are the runtime.
+set -eu
+
+SKILLS_ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+TOOLKIT_ROOT=$(CDPATH= cd -- "$SKILLS_ROOT/.." && pwd)
+SKILLS_DST="$HOME/.config/opencode/skills"
+MCP_DST="$HOME/.local/share/opencode/mcps"
+
+mkdir -p "$SKILLS_DST" "$MCP_DST" \
+  "$HOME/.config/opencode/agents" "$HOME/.config/opencode/commands"
+
+# Mirror skills minus git metadata.
+rsync -a --delete --exclude '.git' "$SKILLS_ROOT/" "$SKILLS_DST/"
+
+# OpenCode agent/command adapters are copies, not symlinks, so deleting the
+# Toolkit checkout cannot break OpenCode startup.
+rm -f "$HOME/.config/opencode/agents/goal-architect.md" \
+      "$HOME/.config/opencode/commands/goal.md" \
+      "$HOME/.config/opencode/commands/review-goal.md"
+cp "$SKILLS_ROOT/goal-planning/adapters/opencode/agents/goal-architect.md" \
+   "$HOME/.config/opencode/agents/goal-architect.md"
+cp "$SKILLS_ROOT/goal-planning/adapters/opencode/commands/goal.md" \
+   "$HOME/.config/opencode/commands/goal.md"
+cp "$SKILLS_ROOT/goal-planning/adapters/opencode/commands/review-goal.md" \
+   "$HOME/.config/opencode/commands/review-goal.md"
+
+# MCP source is copied to a runtime directory. Credentials stay in
+# ~/.config/mcps/<name>/ and are never copied.
+for name in gmail bills; do
+  mkdir -p "$MCP_DST/$name"
+  rsync -a --delete --exclude '.venv' --exclude '__pycache__' --exclude '.git' \
+    "$TOOLKIT_ROOT/MCPs/$name/" "$MCP_DST/$name/"
+  if command -v uv >/dev/null 2>&1; then
+    uv sync --project "$MCP_DST/$name" --frozen
+  fi
+done
+
+printf 'OpenCode runtime updated:\n  skills: %s\n  mcps:   %s\n' "$SKILLS_DST" "$MCP_DST"

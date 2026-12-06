@@ -121,8 +121,14 @@ description:
 
 ### 计划文件
 
-在 `/Users/enmu/Nexus/PIM/notes/pages/<goal-slug>.org` 创建计划页，使用
-`assets/goal-plan.org` 模板。必须包含：
+先解析 `PIM_ROOT`：优先环境变量 `$PIM_ROOT`，否则 `$HOME/Nexus/PIM`。
+
+- PIM 存在：在 `$PIM_ROOT/notes/pages/<goal-slug>.org` 创建计划页。
+- PIM 不存在：进入 **standalone 模式**，写到
+  `~/.local/share/goal-planning/plans/<goal-slug>.org`，并在回复中明确说明
+  “当前未连接 PIM，只保存计划文件，不同步任务/日记”。
+
+使用 `assets/goal-plan.org` 模板。必须包含：
 
 - 目标与成功标准
 - 约束与底线
@@ -136,7 +142,7 @@ description:
 
 ### 任务树
 
-在 `tasks/tasks.org` 建项目树：
+仅在 PIM 存在时，在 `$PIM_ROOT/tasks/tasks.org` 建项目树：
 
 ```org
 ** <目标名> :<受控标签>:
@@ -160,20 +166,26 @@ SCHEDULED: <日期>
 
 ### 日记
 
-每周复盘时，用 `pim journal respond`
-写第三部分：本周障碍、情绪、认知调整、下一步。不要改前两部分。
+仅 PIM 存在时，每周复盘用 `pim journal respond`
+写第三部分：本周障碍、情绪、认知调整、下一步。不要改前两部分；
+standalone 模式把复盘写回计划文件的“周复盘记录”。
 
 ## Phase 4：每周复盘
 
-每周固定执行，使用 `references/review-rules.md`：
+每周固定执行，使用 `references/review-rules.md`。
+
+先检查 `PIM_ROOT` 是否存在；存在才运行：
 
 ```sh
+cd "$PIM_ROOT"
 ./.pim/scripts/pim sync
 ./.pim/scripts/pim today --json
 ./.pim/scripts/pim upcoming --days 7 --json
 ./.pim/scripts/pim projects --json
 ./.pim/scripts/pim time --days 7 --json
 ```
+
+PIM 不存在时跳过这些命令，直接根据计划文件和用户本周记录复盘；不要报错或假装有 PIM 数据。
 
 复盘顺序：
 
