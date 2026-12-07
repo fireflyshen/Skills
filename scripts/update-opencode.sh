@@ -1,13 +1,5 @@
 #!/bin/sh
-# Pull Toolkit sources, then rebuild the stable OpenCode runtime copies.
-# Use this from a clean checkout; local uncommitted changes are not overwritten.
+# POSIX wrapper forwarding to cross-platform update-opencode.py.
 set -eu
-
-SKILLS_ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-TOOLKIT_ROOT=$(CDPATH= cd -- "$SKILLS_ROOT/.." && pwd)
-
-git -C "$SKILLS_ROOT" pull --ff-only
-git -C "$TOOLKIT_ROOT/MCPs" pull --ff-only
-"$SKILLS_ROOT/scripts/install-opencode.sh"
-
-printf '\nOpenCode runtime updated. Restart OpenCode (or reconnect MCPs) to reload MCP server code.\n'
+SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+exec python3 "$SCRIPT_DIR/update-opencode.py" "$@"

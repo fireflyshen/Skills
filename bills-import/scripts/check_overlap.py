@@ -9,12 +9,20 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
-# Make the installed Bills MCP runtime parsers and txid helper importable.
-MCP_BILLS = Path.home() / ".local" / "share" / "opencode" / "mcps" / "bills"
+# Make the installed Bills MCP runtime parsers and txid helper importable (macOS/Linux/Windows).
+_data_home = (
+    os.environ.get("XDG_DATA_HOME")
+    or (os.environ.get("LOCALAPPDATA") if sys.platform == "win32" else None)
+    or str(Path.home() / ".local" / "share")
+)
+MCP_BILLS = Path(
+    os.environ.get("BILLS_MCP_DIR", Path(_data_home) / "opencode" / "mcps" / "bills")
+).expanduser()
 sys.path.insert(0, str(MCP_BILLS))
 sys.path.insert(0, str(MCP_BILLS / "scripts"))
 
