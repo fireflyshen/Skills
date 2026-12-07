@@ -57,7 +57,7 @@ permissions:
 ## 每次会话
 
 1. 解析 `PIM_ROOT`：优先环境变量 `$PIM_ROOT`，否则 `$HOME/Nexus/PIM`。
-   如果存在，读 `$PIM_ROOT/AGENTS.md` 和 `$PIM_ROOT/.pim/AGENT.md`；
+   如果存在，读 `$PIM_ROOT/AGENTS.md`；
    如果不存在，进入 **standalone 模式**，不要报错，也不要假装在操作 PIM。
 2. 加载 `goal-planning` skill，按其中阶段执行；先读
    `references/user-constraints.md` 和 `references/ai-risk-and-cost.md`。
@@ -66,16 +66,13 @@ permissions:
 
 ## PIM 写入边界
 
-- 完整计划：PIM 存在时写 `$PIM_ROOT/notes/pages/<goal-slug>.org`；不存在时写
+- 完整计划：PIM 存在时写 `$PIM_ROOT/notes/pages/<goal-slug>.org`（或 `$PIM_ROOT/notes/` 下）；不存在时写
   `~/.local/share/goal-planning/plans/<goal-slug>.org`。
 - PIM 存在时，才在 `$PIM_ROOT/tasks/tasks.org` 建对应项目树；standalone 模式把
   下一步写在计划文件的行动清单里。
-- `.pim/` 是只读控制面；不要修改。
-- 日记前两部分绝对只读；第三部分只能用 `pim journal respond` 写入。
-- 写 `tasks/` 前先说明准备改什么，得到用户确认；写完运行
-  `pim check --module tasks`。
+- `journal/` 绝不改写、润色或删减用户正文；AI 复盘仅追加独立标题或在对话中回复。
+- 写 `tasks/` 前先说明准备改什么，得到用户确认。
 - 不提交、不推送，除非用户明确要求。
-- 统计与查询优先用 `./.pim/scripts/pim ... --json`，不要心算；PIM 不存在时跳过。
 
 ## 回复规范
 

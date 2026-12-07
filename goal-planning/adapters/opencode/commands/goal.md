@@ -6,7 +6,7 @@ agent: goal-architect
 加载 `goal-planning` skill。
 
 先解析 `PIM_ROOT`（优先 `$PIM_ROOT`，否则 `$HOME/Nexus/PIM`）。
-存在则读 `$PIM_ROOT/AGENTS.md` 和 `$PIM_ROOT/.pim/AGENT.md`；
+存在则读 `$PIM_ROOT/AGENTS.md`；
 不存在则进入 standalone 模式，不报错，计划写到
 `~/.local/share/goal-planning/plans/`。
 

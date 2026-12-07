@@ -174,18 +174,7 @@ standalone 模式把复盘写回计划文件的“周复盘记录”。
 
 每周固定执行，使用 `references/review-rules.md`。
 
-先检查 `PIM_ROOT` 是否存在；存在才运行：
-
-```sh
-cd "$PIM_ROOT"
-./.pim/scripts/pim sync
-./.pim/scripts/pim today --json
-./.pim/scripts/pim upcoming --days 7 --json
-./.pim/scripts/pim projects --json
-./.pim/scripts/pim time --days 7 --json
-```
-
-PIM 不存在时跳过这些命令，直接根据计划文件和用户本周记录复盘；不要报错或假装有 PIM 数据。
+先检查 `PIM_ROOT` 是否存在；存在时读取 `$PIM_ROOT/AGENTS.md`、`tasks/tasks.org`、`tasks/inbox.org` 与本周 `journal/` 日记；不存在时直接根据计划文件和用户本周记录复盘，不要报错或假装有 PIM 数据。
 
 复盘顺序：
 
