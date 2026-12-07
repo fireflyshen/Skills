@@ -18,7 +18,7 @@ Use this skill whenever the user says 记账、导入账单、下载账单、处
 
    ```sh
    cd ~/Nexus/Bills
-   .script/.venv/bin/python .script/check.py --balances
+   ~/Nexus/Toolkit/MCPs/bills/.venv/bin/python .script/check.py --balances
    ```
 
    Stop if it fails.
@@ -61,7 +61,7 @@ Use this skill whenever the user says 记账、导入账单、下载账单、处
    `linked_id` 精确匹配；输出
    `already / linked / duplicate_candidate / non_event / new`。
 5. **解析写入**：只写 `new`；写入时原样使用 `row["tx_id"]`，不得改写。
-6. **校验提交**：`.script/.venv/bin/python .script/check.py --balances`
+6. **校验提交**：`~/Nexus/Toolkit/MCPs/bills/.venv/bin/python .script/check.py --balances`
    通过后 commit；失败回滚。月末/年末按 `AGENTS.md` §4 生成 ROI 报告。
 
 `bills_parse_statement` 参数：`zip_path`、`source`（`alipay` / `wechat` /
@@ -117,7 +117,7 @@ For every parsed row:
    classification and stop; do not write.
 7. For truly `new` rows, follow `~/Nexus/Bills/AGENTS.md`: insert into the correct
    `journal/YYYY/YYYY-MM.bean` in date order, preserve formatting, write
-   `row["tx_id"]` verbatim (20 digits), run `.script/.venv/bin/python .script/check.py --balances`, then
+   `row["tx_id"]` verbatim (20 digits), run `~/Nexus/Toolkit/MCPs/bills/.venv/bin/python .script/check.py --balances`, then
    commit with an `import:` prefix.
 8. After the batch is fully processed and the gate passes, call `bills_cleanup`
    with the exact raw ZIP/PDF/CSV/XLSX files and extracted directories from this
