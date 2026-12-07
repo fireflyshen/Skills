@@ -13,9 +13,10 @@ import sys
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
-# Make the Bills MCP parsers and the canonical tx_id helper importable.
-sys.path.insert(0, str(Path.home() / "Nexus" / "Toolkit" / "MCPs" / "bills"))
-sys.path.insert(0, str(Path.home() / "Nexus" / "PIM" / "bills" / ".script"))
+# Make the installed Bills MCP runtime parsers and txid helper importable.
+MCP_BILLS = Path.home() / ".local" / "share" / "opencode" / "mcps" / "bills"
+sys.path.insert(0, str(MCP_BILLS))
+sys.path.insert(0, str(MCP_BILLS / "scripts"))
 
 from beancount import loader  # noqa: E402
 from beancount.core import data  # noqa: E402
@@ -55,7 +56,7 @@ def main() -> int:
     parser.add_argument("--statement", required=True)
     parser.add_argument(
         "--ledger",
-        default=str(Path.home() / "Nexus" / "PIM" / "bills" / "main.bean"),
+        default=str(Path.home() / "Nexus" / "Bills" / "main.bean"),
     )
     args = parser.parse_args()
 

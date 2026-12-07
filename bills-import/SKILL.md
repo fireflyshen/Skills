@@ -14,11 +14,11 @@ Use this skill whenever the user says 记账、导入账单、下载账单、处
 1. Read `~/Nexus/Bills/AGENTS.md`, `~/Nexus/Bills/README.md`,
    `~/Nexus/Bills/accounts/*.bean`, and the latest
    `~/Nexus/Bills/reconciliation/*.bean` before acting.
-2. Run the baseline gate first:
+2. Run the baseline gate first via Bills MCP `bills_check_ledger(balances=True)` (or CLI fallback):
 
    ```sh
-   cd ~/Nexus/Bills
-   ~/Nexus/Toolkit/MCPs/bills/.venv/bin/python .script/check.py --balances
+   ~/.local/share/opencode/mcps/bills/.venv/bin/python \
+     ~/.local/share/opencode/mcps/bills/scripts/check.py --root ~/Nexus/Bills --balances
    ```
 
    Stop if it fails.
@@ -45,7 +45,7 @@ Use this skill whenever the user says 记账、导入账单、下载账单、处
 ## AI 流程契约（必须按顺序）
 
 账单进入 -> MCP 解压/破解 -> MCP 解析并生成 20 位数字 `tx_id`
--> 核对时间/ROI 归属 -> 重复匹配 -> 只写 `new` -> 校验 -> 提交。
+-> 核对时间/ROI 归属 -> 重复匹配 -> 只写 `new` -> 刷新汇率 -> 校验 -> 提交。
 
 1. **解压/破解**：`bills_parse_statement`
    一次完成 inspect、Keychain 解锁、可选 6 位数字穷举、解析。也可拆成
@@ -61,8 +61,8 @@ Use this skill whenever the user says 记账、导入账单、下载账单、处
    `linked_id` 精确匹配；输出
    `already / linked / duplicate_candidate / non_event / new`。
 5. **解析写入**：只写 `new`；写入时原样使用 `row["tx_id"]`，不得改写。
-6. **校验提交**：`~/Nexus/Toolkit/MCPs/bills/.venv/bin/python .script/check.py --balances`
-   通过后 commit；失败回滚。月末/年末按 `AGENTS.md` §4 生成 ROI 报告。
+6. **刷新汇率**：每次记账或导入账单后，调用 `bills_update_fx()`（通过官方 `beanprice` 幂等更新 `prices/fx.bean`，取代原 GitHub Actions 定时抓取）。若当前网络离线导致抓取失败，如实向用户报告，不阻塞账本写入。
+7. **校验提交**：调用 `bills_check_ledger(balances=True)`（或运行期 CLI `~/.local/share/opencode/mcps/bills/.venv/bin/python ~/.local/share/opencode/mcps/bills/scripts/check.py --root ~/Nexus/Bills --balances`）通过后 commit；失败回滚。月末/年末调用 `bills_generate_roi` 按 `AGENTS.md` §4 生成 ROI 报告。
 
 `bills_parse_statement` 参数：`zip_path`、`source`（`alipay` / `wechat` /
 `auto`）、`keychain_service`、`allow_bruteforce`、`max_rows`。只有用户明确说明是自己的账单且密码为 6 位数字时，才传
@@ -108,8 +108,8 @@ For every parsed row:
    guess or drop rows. If MCP is unavailable, use the CLI fallback:
 
    ```sh
-   uv run --project ~/Nexus/Toolkit/MCPs/bills --with beancount \
-     python ~/Nexus/Toolkit/Skills/bills-import/scripts/check_overlap.py \
+   ~/.local/share/opencode/mcps/bills/.venv/bin/python \
+     ~/.config/opencode/skills/bills-import/scripts/check_overlap.py \
      --source alipay --statement /path/to/statement.csv
    ```
 
@@ -117,8 +117,8 @@ For every parsed row:
    classification and stop; do not write.
 7. For truly `new` rows, follow `~/Nexus/Bills/AGENTS.md`: insert into the correct
    `journal/YYYY/YYYY-MM.bean` in date order, preserve formatting, write
-   `row["tx_id"]` verbatim (20 digits), run `~/Nexus/Toolkit/MCPs/bills/.venv/bin/python .script/check.py --balances`, then
-   commit with an `import:` prefix.
+   `row["tx_id"]` verbatim (20 digits), call `bills_update_fx()` to refresh `prices/fx.bean`,
+   run `bills_check_ledger(balances=True)`, then commit with an `import:` prefix.
 8. After the batch is fully processed and the gate passes, call `bills_cleanup`
    with the exact raw ZIP/PDF/CSV/XLSX files and extracted directories from this
    batch. Delete only files under `~/Library/Application Support/PIM/inbox/`.

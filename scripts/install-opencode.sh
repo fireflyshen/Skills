@@ -17,10 +17,13 @@ rsync -a --delete --exclude '.git' "$SKILLS_ROOT/" "$SKILLS_DST/"
 # OpenCode agent/command adapters are copies, not symlinks, so deleting the
 # Toolkit checkout cannot break OpenCode startup.
 rm -f "$HOME/.config/opencode/agents/goal-architect.md" \
+      "$HOME/.config/opencode/agents/pim.md" \
       "$HOME/.config/opencode/commands/goal.md" \
       "$HOME/.config/opencode/commands/review-goal.md"
 cp "$SKILLS_ROOT/goal-planning/adapters/opencode/agents/goal-architect.md" \
    "$HOME/.config/opencode/agents/goal-architect.md"
+cp "$SKILLS_ROOT/pim/adapters/opencode/agents/pim.md" \
+   "$HOME/.config/opencode/agents/pim.md"
 cp "$SKILLS_ROOT/goal-planning/adapters/opencode/commands/goal.md" \
    "$HOME/.config/opencode/commands/goal.md"
 cp "$SKILLS_ROOT/goal-planning/adapters/opencode/commands/review-goal.md" \
